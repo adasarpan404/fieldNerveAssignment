@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Vendor {
+  id                Int              @id @default(autoincrement())
+  name              String
+  email             String           @unique
+  phone             String
+  type              String
+  category          String
+  contactDetails    String
+  operatingLocation String[]
+  rating            Float
+  status            String
+  experience        Int?
+  vendorDocuments   VendorDocument[]
+  workReqs          WorkReq[]
+  userId            Int
+  user              User             @relation(fields: [userId], references: [id])
+}
+
+//Tax Registration
+// Insurance
+// Trade License
+// Safety Certificate
+// Agreement
+model VendorDocument {
+  id           Int      @id @default(autoincrement())
+  vendorId     Int
+  documentType String
+  documentUrl  String?
+  UID          String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  vendor Vendor @relation(fields: [vendorId], references: [id])
+}
+
+model WorkReq {
+  id                 Int             @id @default(autoincrement())
+  title              String
+  category           String
+  location           String
+  estimatedValue     Float
+  priority           WorkReqPriority
+  expectedStartDate  DateTime
+  vendorId           Int?
+  requiredExperience Int?
+  vendor             Vendor?         @relation(fields: [vendorId], references: [id])
+  userId             Int
+  user               User            @relation(fields: [userId], references: [id])
+}
+
+enum WorkReqPriority {
+  HIGH
+  MEDIUM
+  LOW
+  CRITICAL
+}
+
+model User {
+  id       Int       @id @default(autoincrement())
+  email    String    @unique
+  name     String
+  password String
+  vendors  Vendor[]
+  workReqs WorkReq[]
+}
